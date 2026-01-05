@@ -3,10 +3,8 @@ package com.example.project10;
 import android.text.Editable;
 import android.text.TextWatcher;
 
-// Simple helper class to avoid writing full TextWatcher each time
 public abstract class SimpleTextWatcher implements TextWatcher {
 
-    // Implement only this method
     public abstract void onTextChanged(String text);
 
     @Override

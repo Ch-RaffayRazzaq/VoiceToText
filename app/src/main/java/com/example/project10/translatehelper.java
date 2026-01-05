@@ -1,37 +1,47 @@
-// TranslateHelper.java
 package com.example.project10;
 
+import android.content.Context;
 import android.widget.TextView;
-import androidx.annotation.NonNull;
+
+import com.google.mlkit.common.model.DownloadConditions;
+import com.google.mlkit.nl.translate.Translation;
 import com.google.mlkit.nl.translate.Translator;
 import com.google.mlkit.nl.translate.TranslatorOptions;
-import com.google.mlkit.nl.translate.Translation;
-import com.google.mlkit.nl.translate.TranslateLanguage;
 
 public class translatehelper {
 
-    /**
-     * Translate text to target language and set to a TextView
-     * @param inputText The text to translate
-     * @param targetLangCode e.g., TranslateLanguage.HINDI, TranslateLanguage.FRENCH
-     * @param tvTranslation TextView to show translated text
-     */
-    public static void translateText(@NonNull String inputText, @NonNull String targetLangCode, @NonNull TextView tvTranslation) {
+    Context context;
 
-        TranslatorOptions options = new TranslatorOptions.Builder()
-                .setSourceLanguage(TranslateLanguage.ENGLISH)  // assuming input is English
-                .setTargetLanguage(targetLangCode)
-                .build();
+    public translatehelper(Context context) {
+        this.context = context;
+    }
 
-        final Translator translator = Translation.getClient(options);
+    public void translateText(
+            String text,
+            String sourceLang,
+            String targetLang,
+            TextView output
+    ) {
 
-        // Download model if needed
-        translator.downloadModelIfNeeded()
-                .addOnSuccessListener(unused -> {
-                    translator.translate(inputText)
-                            .addOnSuccessListener(translatedText -> tvTranslation.setText(translatedText))
-                            .addOnFailureListener(e -> tvTranslation.setText(inputText)); // fallback original
-                })
-                .addOnFailureListener(e -> tvTranslation.setText(inputText)); // fallback original
+        TranslatorOptions options =
+                new TranslatorOptions.Builder()
+                        .setSourceLanguage(sourceLang)
+                        .setTargetLanguage(targetLang)
+                        .build();
+
+        Translator translator = Translation.getClient(options);
+
+        DownloadConditions conditions =
+                new DownloadConditions.Builder().build();
+
+        translator.downloadModelIfNeeded(conditions)
+                .addOnSuccessListener(unused ->
+                        translator.translate(text)
+                                .addOnSuccessListener(output::setText)
+                                .addOnFailureListener(e ->
+                                        output.setText("Translation failed"))
+                )
+                .addOnFailureListener(e ->
+                        output.setText("Model download failed"));
     }
 }
